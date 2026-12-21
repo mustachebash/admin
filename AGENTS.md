@@ -242,18 +242,41 @@ never style around the system.
 ### Tokens
 
 - All tokens are CSS variables in `src/styles/tokens.css`: semantic colors
-  (`--background`, `--foreground`, `--primary`, `--muted`, `--accent`,
-  `--destructive`, `--border`, `--ring`, plus `--success` and `--warning`),
-  chart colors (`--chart-1` …), radius, font families and motion durations.
+  (`--background`, `--foreground`, `--card`, `--primary`, `--muted`,
+  `--accent`, `--destructive`, `--border`, `--ring`, plus `--success` and
+  `--warning`), chart colors (`--chart-1` …), radius, font families and motion
+  durations.
 - `globals.css` maps the tokens into Tailwind with `@theme`, so utilities like
   `bg-primary` and `text-muted-foreground` resolve to tokens.
 - Components and features use semantic utilities only. No raw hex values,
-  no arbitrary color values (`bg-[#12a89d]`), no inline color styles.
-- The app ships a dark theme by default, readable outdoors at night, with
-  light theme tokens defined alongside it.
-- Fonts come from Adobe Typekit, loaded in `index.html`.
+  no arbitrary color values (`bg-[#303032]`), no inline color styles.
 - A token change is a design system change: make it in `tokens.css`, and say
   in the PR which components it affects.
+
+### The look
+
+The admin is a working dashboard, not the public site. It does not use the
+salesy public brand. The look is clean, calm and timeless:
+
+- **Charcoal and white.** The base palette is charcoal (`#303032`) and an
+  off-white (`#f2f2f2`), with a few steps of gray between them for cards,
+  borders and muted text. The app sits on the charcoal; text and key surfaces
+  are the off-white.
+- **Muted pastels for meaning.** Status colors (success, warning, destructive,
+  info) and chart series are soft, desaturated pastels that read clearly on
+  charcoal. Nothing neon, nothing saturated, no gradients.
+- **Brand colors only as highlights.** A website brand color can be the
+  `--primary` or an accent for links, focus rings and the active nav item. It's
+  optional, and it never becomes a background or a large fill.
+- **Two brand marks, nothing else.** The classic Mustache Bash logo (in the app
+  shell) and the Fro Man (favicon, sign-in, empty states) are the only branded
+  elements. No brand illustration, patterns or photography elsewhere.
+- **Type.** Proxima Nova for UI text and numbers, from Adobe Typekit (loaded in
+  `index.html`). League Gothic is reserved for the occasional display heading,
+  not body or data.
+- **Light theme.** Light-theme tokens (off-white surface, charcoal text, same
+  pastels) are defined alongside the default so a light mode needs no
+  component changes.
 
 ### Components (shadcn/ui)
 
