@@ -129,7 +129,6 @@ const Header = () => {
 									</li>
 								</>
 							)}
-
 						</ul>
 					</nav>
 					{user.role === 'doorman' && (
