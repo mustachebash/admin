@@ -70,25 +70,26 @@ npm run lint:fix     # eslint --fix
 
 ## Stack
 
-| Concern       | Choice                                                        |
-| ------------- | ------------------------------------------------------------- |
-| Build and dev | Vite, `@vitejs/plugin-react`                                  |
-| Language      | TypeScript, `strict`, no `any`                                |
-| UI library    | React (function components and hooks only)                    |
-| Routing       | React Router                                                  |
-| Server state  | TanStack Query (`@tanstack/react-query`)                      |
-| Client state  | React state, a few contexts, and the URL. No Redux, no store. |
-| Components    | shadcn/ui (Radix primitives), owned in `src/components/ui/`   |
-| Styling       | Tailwind CSS v4 on design tokens (CSS variables)              |
-| Icons         | `lucide-react`                                                |
-| Forms         | React Hook Form + Zod, through the shadcn `Form` components   |
-| Tables        | TanStack Table through the shadcn data table pattern          |
-| Charts        | shadcn charts (Recharts) themed from the tokens               |
-| Toasts        | shadcn `Sonner`                                               |
-| Dates         | `date-fns`                                                    |
-| QR scanning   | `html5-qrcode`, wrapped in one component                      |
-| Auth          | Google sign-in (`@react-oauth/google`), API-issued JWTs       |
-| Tests         | Vitest, React Testing Library, MSW for API mocks              |
+| Concern       | Choice                                                         |
+| ------------- | -------------------------------------------------------------- |
+| Build and dev | Vite, `@vitejs/plugin-react`                                   |
+| Language      | TypeScript, `strict`, no `any`                                 |
+| UI library    | React (function components and hooks only)                     |
+| Routing       | React Router                                                   |
+| Server state  | TanStack Query (`@tanstack/react-query`)                       |
+| Client state  | React state, a few contexts, and the URL. No Redux, no store.  |
+| Components    | shadcn/ui (Radix primitives), owned in `src/components/ui/`    |
+| Styling       | Tailwind CSS v4 on design tokens (CSS variables)               |
+| Class linting | `eslint-plugin-better-tailwindcss` (unknown classes fail lint) |
+| Icons         | `lucide-react`                                                 |
+| Forms         | React Hook Form + Zod, through the shadcn `Form` components    |
+| Tables        | TanStack Table through the shadcn data table pattern           |
+| Charts        | shadcn charts (Recharts) themed from the tokens                |
+| Toasts        | shadcn `Sonner`                                                |
+| Dates         | `date-fns`                                                     |
+| QR scanning   | `html5-qrcode`, wrapped in one component                       |
+| Auth          | Google sign-in (`@react-oauth/google`), API-issued JWTs        |
+| Tests         | Vitest, React Testing Library, MSW for API mocks               |
 
 Don't add a second library for something on this list.
 
@@ -287,6 +288,9 @@ salesy public brand. The look is clean, calm and timeless:
   app-level components (`DataTable`, `PageHeader`, `EmptyState`,
   `ConfirmDialog`, `StatCard`) from `ui/` primitives.
 - Compose class names with `cn()` from `lib/utils.ts`.
+- Every class must be a real Tailwind utility or come from the tokens. Lint
+  fails on a class Tailwind doesn't know, so there are no no-op classes (see
+  "Formatting and linting").
 - Don't add CSS Modules, styled-components or another component library. The
   only stylesheets are `tokens.css` and `globals.css`.
 - Icons come from `lucide-react`. Inline SVG is only for the Bash logo.
@@ -386,13 +390,28 @@ components; the current event comes from the API's event list.
   views on a real phone or a mobile emulator.
 - Report what you tested, the results and any checks you couldn't run.
 
-## Formatting
+## Formatting and linting
 
 Prettier (`prettier.config.mts`): tabs (width 4), single quotes, no trailing
 commas, `arrowParens: avoid`, print width 200, 2-space YAML, with the Tailwind
 Prettier plugin sorting classes. `.editorconfig` matches: tabs by default,
 2 spaces for YAML and `package.json`, LF endings, final newline.
 `npm run format` is safe to run across the repo.
+
+ESLint (`eslint.config.js`) runs TypeScript, React and React Hooks rules, plus
+`eslint-plugin-better-tailwindcss` for class names:
+
+- Its `correctness` rules are errors, with `entryPoint` set to
+  `src/styles/globals.css` so it reads the Tailwind v4 theme and tokens.
+- `better-tailwindcss/no-unknown-classes` fails on any class Tailwind doesn't
+  generate: typos, made-up names, leftovers from removed styles. A class that
+  silently does nothing never reaches `main`.
+- It checks `className`, `cn()` and `cva()` out of the box. A new helper that
+  builds class strings gets added to the plugin's settings.
+- Class order is left to the Prettier plugin, so the plugin's ordering rule
+  stays off.
+- Unknown classes fail `npm test`, and so CI. Fix the class or define the
+  token; don't disable the rule inline.
 
 ## Git and PRs
 
@@ -410,7 +429,8 @@ Prettier plugin sorting classes. `.editorconfig` matches: tabs by default,
 - Don't add Redux or another global store, CSS Modules, or a second component
   library.
 - Don't fetch in `useEffect` or call the API client from components.
-- Don't use raw colors or one-off styles outside the tokens.
+- Don't use raw colors or one-off styles outside the tokens, or classes
+  Tailwind doesn't know.
 - Don't treat hidden UI as access control.
 - Don't put secrets, tokens or personal contact details in env files, code or
   logs.
